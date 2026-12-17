@@ -129,7 +129,7 @@ def main():
         topics.add(False, '~tts_action', 'sound_play/SoundRequestAction', topic=rospy.resolve_name(tts_action))
     topics.log()
 
-    wiring = realtime_impl.WiringCheck(logger, pub_audio.resolved_name,
+    wiring = realtime_impl.WiringCheck(logger, None if tts_action else pub_audio.resolved_name,
                                        client.input_topic if expect_audio_input else None)
     rospy.Timer(rospy.Duration(5.0), lambda event: wiring(pub_audio.get_num_connections() > 0,
                                                           sub_audio.get_num_connections() > 0))

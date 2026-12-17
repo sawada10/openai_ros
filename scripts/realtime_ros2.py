@@ -103,7 +103,7 @@ class RealtimeNode(Node):
         self.topics.log()
 
         self.wiring = realtime_impl.WiringCheck(
-            self.get_logger(), self.pub_audio.topic_name,
+            self.get_logger(), None if tts_action else self.pub_audio.topic_name,
             self.client.input_topic if expect_audio_input else None)
         self.create_timer(5.0, lambda: self.wiring(
             self.pub_audio.get_subscription_count() > 0,

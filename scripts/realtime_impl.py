@@ -779,13 +779,15 @@ class WiringCheck(object):
 
     def __init__(self, logger, output_topic, input_topic=None):
         self.logger = logger
-        self.output_topic = output_topic
+        self.output_topic = output_topic  # None: no audio answer expected (e.g. the text spoken by ~tts_action)
         self.input_topic = input_topic  # None: no audio input expected (e.g. use_audio_input false)
         self.no_output = False
         self.no_input = False
 
     def __call__(self, has_output_subscriber, has_input_publisher):
-        if not has_output_subscriber and not self.no_output:
+        if self.output_topic is None:
+            pass
+        elif not has_output_subscriber and not self.no_output:
             self.logger.warning(
                 'realtime: nobody subscribes to {}: the answer has nowhere to play (is a player of '
                 'audio_common_msgs/AudioData, e.g. audio_play, running on this topic?)'.format(self.output_topic))

@@ -49,6 +49,7 @@
   <arg name="voicevox_remote_only" default="false" doc="speech_synthesis voicevox: no engine of VOICEVOX is started (not even with voicevox_use_docker), the one at voicevox_host:voicevox_port is used, e.g. on another machine" />
   <arg name="voicevox_host" default="$(optenv VOICEVOX_TEXTTOSPEECH_URL localhost)" />
   <arg name="voicevox_port" default="$(optenv VOICEVOX_TEXTTOSPEECH_PORT 50021)" />
+  <arg name="tts_action" default="" doc="speech_synthesis voicevox: the action (sound_play/SoundRequestAction) of a VOICEVOX started elsewhere, e.g. /robotsound_jp of voicevox_texttospeech.launch played by its sound_play, in the voice voicevox_default_speaker; this launch file then starts no VOICEVOX (and launch_audio_play:=false if nothing else is to be played); empty: the VOICEVOX of this launch file" />
   <!-- the speaker -->
   <arg name="launch_audio_play" default="true" />
   <arg name="audio_play_topic" default="/audio_play/audio" doc="the audio of the answer (audio_common_msgs/AudioData, 24 kHz S16LE mono), played by audio_play, or by another player given here" />
@@ -67,8 +68,8 @@
   <arg name="speech_recognition_topic_resolved" value="$(arg speech_to_text_topic)" if="$(arg text_input)" />
   <arg name="speech_recognition_topic_resolved" value="" unless="$(arg text_input)" />
   <arg name="voicevox" value="$(eval speech_synthesis == 'voicevox')" />
-  <arg name="tts_action_resolved" value="/voicevox/robotsound_jp" if="$(arg voicevox)" />
-  <arg name="tts_action_resolved" value="" unless="$(arg voicevox)" />
+  <arg name="tts_action_resolved" value="$(eval (tts_action or '/voicevox/robotsound_jp') if voicevox else '')" />
+  <arg name="launch_voicevox" value="$(eval voicevox and not tts_action)" />
   <arg name="output_modality_resolved" value="text" if="$(arg voicevox)" />
   <arg name="output_modality_resolved" value="$(arg output_modality)" unless="$(arg voicevox)" />
 
@@ -107,7 +108,7 @@
     <arg name="google_cloud_credentials_json" value="$(arg google_cloud_credentials_json)" />
     <arg name="self_cancellation" value="$(arg self_cancellation)" />
     <!-- no sound_play: the answer is the audio of the Realtime API, or the action of VOICEVOX -->
-    <arg name="tts_action_names" value="$(eval &quot;['/voicevox/robotsound_jp']&quot; if voicevox else '[]')" />
+    <arg name="tts_action_names" value="$(eval &quot;['%s']&quot; % tts_action_resolved if voicevox else '[]')" />
   </include>
   <!-- self_cancellation by the audio of the answer (~tts_topic_names, jsk_3rdparty#586) -->
   <rosparam param="speech_recognition/tts_topic_names" subst_value="true"
@@ -127,6 +128,7 @@
     <param name="language" value="$(arg language)" />
     <param name="output_modality" value="$(arg output_modality_resolved)" />
     <param name="tts_action" value="$(arg tts_action_resolved)" />
+    <param name="tts_speaker" value="$(arg voicevox_default_speaker)" type="str" if="$(eval voicevox and tts_action != '')" />
     <param name="transcription_model" value="$(arg transcription_model)" />
     <param name="turn_detection" value="$(arg turn_detection)" />
     <param name="playback_lead" value="$(arg playback_lead)" />
@@ -143,7 +145,7 @@
 
   <!-- VOICEVOX reads the text answer aloud (by its action, /voicevox/robotsound_jp), its audio (24 kHz) on
        audio_play_topic; in a namespace, so that its other topics are not those of the microphone -->
-  <group ns="voicevox" if="$(arg voicevox)">
+  <group ns="voicevox" if="$(arg launch_voicevox)">
     <remap from="audio" to="$(arg audio_play_topic)" />
     <include file="$(find voicevox)/launch/voicevox_texttospeech.launch">
       <arg name="output_type" value="audio" />
