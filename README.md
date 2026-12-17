@@ -503,6 +503,7 @@ roslaunch openai_ros realtime.launch speech_synthesis:=voicevox speech_recogniti
 | `voicevox_use_docker` | `true` | the engine in the official Docker image; `false` for the one built into the voicevox package |
 | `voicevox_use_gpu` | `false` | the GPU image of the Docker engine |
 | `voicevox_remote_only`, `voicevox_host`, `voicevox_port` | `false`, `localhost`, `50021` | `voicevox_remote_only:=true`: the engine at `voicevox_host`:`voicevox_port` (e.g. on another machine) |
+| `tts_action` | | the action (`sound_play/SoundRequestAction`) of a VOICEVOX started elsewhere, e.g. `/robotsound_jp` of `voicevox_texttospeech.launch` played by its sound_play, in the voice `voicevox_default_speaker`: no VOICEVOX is started (give `launch_audio_play:=false` too if nothing else is to be played) |
 
 The credit of the voice, e.g. 「VOICEVOX:ずんだもん」, is needed where the speech is published.
 

@@ -48,6 +48,7 @@
   <arg name="voicevox_remote_only" default="false" description="speech_synthesis voicevox: no engine of VOICEVOX is started (not even with voicevox_use_docker), the one at voicevox_host:voicevox_port is used, e.g. on another machine" />
   <arg name="voicevox_host" default="$(env VOICEVOX_TEXTTOSPEECH_URL localhost)" />
   <arg name="voicevox_port" default="$(env VOICEVOX_TEXTTOSPEECH_PORT 50021)" />
+  <arg name="tts_action" default="" description="speech_synthesis voicevox: the action (sound_play_msgs/action/SoundRequest) of a VOICEVOX started elsewhere, e.g. /robotsound_jp of voicevox_texttospeech.launch.xml played by its sound_play, in the voice voicevox_default_speaker; this launch file then starts no VOICEVOX (and launch_audio_play:=false if nothing else is to be played); empty: the VOICEVOX of this launch file" />
   <!-- the speaker -->
   <arg name="launch_audio_play" default="true" />
   <arg name="audio_play_topic" default="/audio_play/audio" description="the audio of the answer (audio_common_msgs/AudioData, 24 kHz S16LE mono), played by audio_play, or by another player given here" />
@@ -66,12 +67,13 @@
   <let name="speech_recognition_topic_resolved" value="$(var speech_to_text_topic)" if="$(var text_input)" />
   <let name="speech_recognition_topic_resolved" value="" unless="$(var text_input)" />
   <let name="voicevox" value="$(eval &quot;'$(var speech_synthesis)' == 'voicevox'&quot;)" />
-  <let name="tts_action_resolved" value="/voicevox/robotsound_jp" if="$(var voicevox)" />
+  <let name="tts_action_resolved" value="$(eval &quot;'$(var tts_action)' or '/voicevox/robotsound_jp'&quot;)" if="$(var voicevox)" />
+  <let name="launch_voicevox" value="$(eval &quot;'$(var voicevox)' == 'True' and not '$(var tts_action)'&quot;)" />
   <let name="tts_action_resolved" value="" unless="$(var voicevox)" />
   <let name="output_modality_resolved" value="text" if="$(var voicevox)" />
   <let name="output_modality_resolved" value="$(var output_modality)" unless="$(var voicevox)" />
   <!-- not an empty list, whose type a parameter of ROS2 does not know: the default of ros_speech_recognition -->
-  <let name="tts_action_names" value="['/voicevox/robotsound_jp']" if="$(var voicevox)" />
+  <let name="tts_action_names" value="['$(var tts_action_resolved)']" if="$(var voicevox)" />
   <let name="tts_action_names" value="['sound_play']" unless="$(var voicevox)" />
 
   <node name="audio_devices" pkg="openai_ros" exec="audio_devices.py" output="screen" if="$(var list_audio_devices)"
@@ -125,6 +127,8 @@
     <param name="language" value="$(var language)" type="str" />
     <param name="output_modality" value="$(var output_modality_resolved)" type="str" />
     <param name="tts_action" value="$(var tts_action_resolved)" type="str" />
+    <!-- the voice of the sentences (arg2 of the SoundRequest), that of the VOICEVOX of this launch file too -->
+    <param name="tts_speaker" value="$(var voicevox_default_speaker)" type="str" />
     <param name="transcription_model" value="$(var transcription_model)" type="str" />
     <param name="turn_detection" value="$(var turn_detection)" type="str" />
     <param name="playback_lead" value="$(var playback_lead)" />
@@ -141,7 +145,7 @@
 
   <!-- VOICEVOX reads the text answer aloud (by its action, /voicevox/robotsound_jp), its audio (24 kHz) on
        audio_play_topic; in a namespace, so that its other topics are not those of the microphone -->
-  <group if="$(var voicevox)">
+  <group if="$(var launch_voicevox)">
     <push-ros-namespace namespace="voicevox" />
     <set_remap from="audio" to="$(var audio_play_topic)" />
     <include file="$(find-pkg-share voicevox)/launch/voicevox_texttospeech.launch.xml">
