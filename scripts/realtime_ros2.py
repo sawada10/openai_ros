@@ -57,7 +57,8 @@ class RealtimeNode(Node):
         self.client = realtime_impl.RealtimeClient(
             self.get_logger(), p('key', '') or os.environ.get('OPENAI_API_KEY', ''),
             model=p('model', 'gpt-realtime-2.1'), url=p('url', realtime_impl.DEFAULT_URL), voice=p('voice', 'marin'),
-            instructions=p('instructions', ''), output_modalities=[p('output_modality', 'audio')],
+            instructions=realtime_impl.read_instructions(p('instructions', ''), p('instructions_file', '')),
+            output_modalities=[p('output_modality', 'audio')],
             transcription_model=p('transcription_model', 'gpt-4o-mini-transcribe'), language=p('language', ''),
             turn_detection=p('turn_detection', 'server_vad'), input_rate=p('input_sample_rate', 16000),
             input_channels=p('input_channels', 1), playback_lead=p('playback_lead', 0.2),
