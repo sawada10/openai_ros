@@ -375,7 +375,7 @@ openai_ros: install them, or build jsk_3rdparty, to use `microphone:=respeaker` 
 
 | Argument | Default | |
 |---|---|---|
-| `key`, `model`, `url`, `voice`, `instructions`, `language`, `output_modality`, `transcription_model`, `turn_detection`, `playback_lead`, `silence_warning`, `vad_threshold`, `noise_reduction`, `ignore_blank`, `barge_in`, `echo_tail`, `log_level` | | the [parameters of `realtime_node.py`](#realtime_nodepy) |
+| `key`, `model`, `url`, `voice`, `instructions`, `instructions_file`, `language`, `output_modality`, `transcription_model`, `turn_detection`, `playback_lead`, `silence_warning`, `vad_threshold`, `noise_reduction`, `ignore_blank`, `barge_in`, `echo_tail`, `log_level` | | the [parameters of `realtime_node.py`](#realtime_nodepy) |
 | `microphone` | `audio_capture` | `audio_capture`, `respeaker` or `none` |
 | `audio_capture_topic` | `/audio_capture/audio` | the audio of the microphone (wave S16LE) |
 | `capture_device` | | the microphone of `audio_capture`, e.g. `plughw:1,0` ([audio devices](#audio-devices)) |
@@ -530,6 +530,7 @@ The credit of the voice, e.g. 「VOICEVOX:ずんだもん」, is needed where th
 | `url` | `wss://api.openai.com/v1/realtime` | |
 | `voice` | `marin` | can't change after the first answer of a session |
 | `instructions` | | the system instructions (they replace the default one of `language`, so say the language there too) |
+| `instructions_file` | | a text file (UTF-8) of the instructions, in place of `instructions`, e.g. a character and its way of speaking written over several lines |
 | `language` | | ISO-639-1 language of the user (e.g. `ja`) for the transcription, or empty to detect it; with no `instructions`, the model is also asked to answer in it |
 | `output_modality` | `audio` | `audio` (speech and its transcript) or `text` (text only) |
 | `transcription_model` | `gpt-4o-mini-transcribe` | the transcription of the user (`~input_transcript`), or empty for none |

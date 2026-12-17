@@ -10,6 +10,7 @@
   <arg name="url" default="wss://api.openai.com/v1/realtime" />
   <arg name="voice" default="marin" />
   <arg name="instructions" default="" />
+  <arg name="instructions_file" default="" doc="a text file of the instructions, in place of instructions (e.g. a character and its way of speaking, written over several lines)" />
   <arg name="language" default="" doc="ISO-639-1 language of the user (e.g. ja) for the transcription, or empty to detect it; with no instructions, the model is also asked to answer in it" />
   <arg name="output_modality" default="audio" doc="audio (speech and its transcript) or text (text with speech_synthesis voicevox)" />
   <arg name="transcription_model" default="gpt-4o-mini-transcribe" doc="the transcription of the user (input_transcript), or empty for none" />
@@ -122,6 +123,7 @@
     <param name="url" value="$(arg url)" />
     <param name="voice" value="$(arg voice)" />
     <param name="instructions" value="$(arg instructions)" />
+    <param name="instructions_file" value="$(arg instructions_file)" />
     <param name="language" value="$(arg language)" />
     <param name="output_modality" value="$(arg output_modality_resolved)" />
     <param name="tts_action" value="$(arg tts_action_resolved)" />

@@ -29,6 +29,7 @@ barge-ins and the cancel stop it as they stop the audio of the API.
 import array
 import base64
 import collections
+import io
 import json
 import sys
 import threading
@@ -86,6 +87,15 @@ class Resampler(object):
         if sys.byteorder == 'big':
             out.byteswap()
         return out.tobytes()
+
+
+def read_instructions(instructions, instructions_file):
+    """~instructions, or the text of ~instructions_file if given (e.g. a character and its way of speaking,
+    written over several lines)."""
+    if not instructions_file:
+        return instructions
+    with io.open(instructions_file, encoding='utf-8') as f:
+        return f.read().strip()
 
 
 class RealtimeClient(object):
